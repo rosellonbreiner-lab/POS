@@ -25,19 +25,38 @@ REM 3. Verificar que Node.js este instalado
 where node >nul 2>nul
 if errorlevel 1 (
     echo [ERROR] Node.js no esta instalado o no se encuentra en el PATH.
-    echo Por favor instale Node.js desde https://nodejs.org
+    echo Por favor instale Node.js v20+ desde https://nodejs.org
     pause
     exit /b 1
 )
 
-REM 4. Sincronizar Prisma si hace falta
+REM 4. Instalar dependencias si es un computador nuevo (sin node_modules)
+if not exist "node_modules" (
+    echo [*] Primer inicio detectado en este equipo. Instalando dependencias...
+    echo     Esto puede tardar 1-2 minutos, por favor espere...
+    call npm install
+    if errorlevel 1 (
+        echo [ERROR] No se pudieron instalar las dependencias con npm install.
+        pause
+        exit /b 1
+    )
+)
+
+REM 5. Crear base de datos e inicializar usuarios si no existe prisma\dev.db
+if not exist "prisma\dev.db" (
+    echo [*] Base de datos no encontrada. Creando esquema SQLite y usuarios iniciales...
+    call npx prisma db push
+    call npx tsx prisma/seed.ts
+)
+
+REM 6. Sincronizar Prisma si hace falta
 echo [*] Sincronizando modelo de base de datos...
 call npx prisma generate >nul 2>&1
 
-REM 5. Generar o verificar certificados SSL locales
+REM 7. Generar o verificar certificados SSL locales para la IP de este computador
 call node scripts/generate-cert.mjs >nul 2>&1
 
-REM 6. Iniciar Servidor y Tunel Seguro Cloudflare
+REM 8. Iniciar Servidor y Tunel Seguro
 call node scripts/start-all.mjs
 
 pause
