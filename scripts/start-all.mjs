@@ -82,8 +82,16 @@ async function showBanner(tunnelUrl, isPermanent = false) {
   console.log('  [El sistema está en funcionamiento. Presiona Ctrl + C para detener]');
   console.log('='.repeat(70) + '\n');
 
+  openBrowserOnce();
+}
+
+let browserOpened = false;
+function openBrowserOnce() {
+  if (browserOpened) return;
+  browserOpened = true;
   if (isWin) {
-    spawn('cmd.exe', ['/c', 'start', 'https://localhost:3000'], { detached: true, stdio: 'ignore' });
+    console.log('[*] Abriendo navegador en https://localhost:3000 ...');
+    spawn('cmd.exe', ['/c', 'start', '', 'https://localhost:3000'], { detached: true, stdio: 'ignore' });
   }
 }
 
@@ -99,6 +107,7 @@ async function main() {
 
   if (isAlreadyRunning) {
     console.log('[OK] Servidor Next.js ya detectado y en ejecución en puerto 3000.');
+    openBrowserOnce();
   } else {
     console.log('[*] Levantando servidor Next.js...');
     const npmCmd = isWin ? 'npm.cmd' : 'npm';
@@ -112,16 +121,17 @@ async function main() {
     nextProcess.stderr.on('data', () => {});
 
     let ready = false;
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 45; i++) {
       await new Promise((r) => setTimeout(r, 1000));
       ready = await checkServerReady(3000);
       if (ready) break;
     }
 
     if (!ready) {
-      console.log('[!] Esperando a que el servidor termine de inicializar...');
+      console.log('[!] El servidor sigue inicializando en segundo plano...');
     } else {
       console.log('[OK] Servidor Next.js listo y activo.');
+      openBrowserOnce();
     }
   }
 
@@ -164,8 +174,16 @@ async function main() {
   const cloudflaredExe = path.join(process.cwd(), 'bin', isWin ? 'cloudflared.exe' : 'cloudflared');
 
   if (!fs.existsSync(cloudflaredExe)) {
-    console.error('[ERROR] No se encontró binario de túnel en:', cloudflaredExe);
-    process.exit(1);
+    console.warn('[!] No se encontró cloudflared en:', cloudflaredExe);
+    console.log('[OK] MotoTaller activo en modo local: https://localhost:3000');
+    openBrowserOnce();
+    const keepAlive = setInterval(() => {}, 1000 * 60 * 60);
+    process.on('SIGINT', () => {
+      clearInterval(keepAlive);
+      if (nextProcess) { try { nextProcess.kill(); } catch {} }
+      process.exit(0);
+    });
+    return;
   }
 
   const tunnel = spawn(
