@@ -1363,8 +1363,8 @@ export default function DashboardPage() {
 
       {/* Menú Móvil Desplegable (Drawer para celulares) */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md md:hidden flex">
-          <div className="w-72 bg-[#13161F] border-r border-white/20 p-5 flex flex-col justify-between h-full shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md md:hidden flex overscroll-contain overflow-hidden">
+          <div className="w-72 bg-[#13161F] border-r border-white/20 p-5 flex flex-col justify-between h-full overflow-y-auto overscroll-contain shadow-2xl">
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">

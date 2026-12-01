@@ -37,6 +37,23 @@ body {
   overflow-x: hidden;
 }
 
+/* Bloquear el scroll de la página de fondo cuando haya cualquier menú o modal abierto */
+html:has(.fixed.inset-0),
+body:has(.fixed.inset-0) {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+/* Contener el scroll dentro del menú o modal abierto para que no mueva la página detrás */
+.fixed.inset-0 {
+  overscroll-behavior: contain;
+  overflow-y: auto;
+}
+
+.fixed.inset-0 * {
+  overscroll-behavior: contain;
+}
+
 /* Glass Utility Classes */
 .glass {
   background: var(--glass);
@@ -234,6 +251,7 @@ body {
   html, body {
     margin: 0 !important;
     padding: 0 !important;
+    overflow: visible !important;
     background: #ffffff !important;
     color: #000000 !important;
     -webkit-print-color-adjust: exact !important;
